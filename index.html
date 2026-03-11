@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Emilia 💕 Quiz från helvetet</title>
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet"/>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{background:linear-gradient(135deg,#ffb3c6 0%,#ffd6e0 40%,#ffe4f0 100%);min-height:100vh;font-family:'Nunito',sans-serif;overflow-x:hidden;}
+    .heart-bg{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:hidden;}
+    .heart-bg span{position:absolute;bottom:-50px;animation:floatUp linear infinite;opacity:0.4;}
+    @keyframes floatUp{0%{transform:translateY(0) rotate(0);opacity:.4}100%{transform:translateY(-110vh) rotate(360deg);opacity:0}}
+    .confetti-wrap{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:9999;}
+    .confetti-piece{position:absolute;top:-20px;animation:confettiFall linear forwards;}
+    @keyframes confettiFall{0%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(110vh) rotate(720deg);opacity:0}}
+
+    .screen{display:none;position:relative;z-index:1;min-height:100vh;flex-direction:column;align-items:center;justify-content:center;padding:30px 20px;text-align:center;}
+    .screen.active{display:flex;}
+    .card{background:rgba(255,255,255,.9);backdrop-filter:blur(12px);border-radius:30px;padding:35px 45px;max-width:620px;width:100%;box-shadow:0 20px 60px rgba(255,100,150,.3);border:3px solid rgba(255,150,180,.4);animation:slideUp .4s ease;position:relative;}
+    @keyframes slideUp{from{transform:translateY(40px);opacity:0}to{transform:translateY(0);opacity:1}}
+
+    h1{font-family:'Pacifico',cursive;font-size:2.6rem;color:#e0456a;margin-bottom:10px;}
+    h2{font-family:'Pacifico',cursive;font-size:1.85rem;color:#c73060;margin-bottom:12px;}
+    p{font-size:1.15rem;color:#6b3050;line-height:1.7;margin-bottom:12px;}
+    .qtext{font-size:1.3rem;font-weight:900;color:#c73060;margin-bottom:18px;}
+
+    .btn{display:inline-block;padding:15px 38px;border:none;border-radius:50px;font-family:'Nunito',sans-serif;font-size:1.15rem;font-weight:900;cursor:pointer;margin:8px;transition:all .2s;box-shadow:0 6px 20px rgba(0,0,0,.12);}
+    .btn-yes{background:linear-gradient(135deg,#ff6b9d,#e0456a);color:white;}
+    .btn-yes:hover{transform:scale(1.08);}
+    .btn-no{background:linear-gradient(135deg,#aaa,#777);color:white;position:fixed;z-index:9999;}
+    .btn-alt{background:linear-gradient(135deg,#a78bfa,#7c3aed);color:white;}
+    .btn-alt:hover{transform:scale(1.08);}
+    .btn-start{background:linear-gradient(135deg,#f9a8d4,#ec4899);color:white;font-size:1.4rem;padding:20px 60px;animation:pulse 2s infinite;}
+    @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(236,72,153,.4)}70%{box-shadow:0 0 0 20px rgba(236,72,153,0)}}
+    .btn-fake{background:linear-gradient(135deg,#6ee7b7,#059669);color:white;}
+
+    .prog-wrap{width:100%;background:#ffd6e0;border-radius:20px;height:14px;margin-bottom:20px;overflow:hidden;}
+    .prog-bar{height:100%;background:linear-gradient(90deg,#ff6b9d,#e0456a);border-radius:20px;transition:width .5s ease;}
+    .prog-label{font-size:.8rem;color:#b06080;margin-bottom:4px;font-weight:700;}
+
+    @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-16px) rotate(-3deg)}40%{transform:translateX(16px) rotate(3deg)}60%{transform:translateX(-10px)}80%{transform:translateX(10px)}}
+    .shake{animation:shake .5s ease;}
+    @keyframes bigshake{0%,100%{transform:translateX(0) scale(1)}15%{transform:translateX(-22px) rotate(-4deg) scale(1.02)}35%{transform:translateX(22px) rotate(4deg) scale(1.02)}55%{transform:translateX(-14px)}75%{transform:translateX(14px)}}
+    .bigshake{animation:bigshake .7s ease;}
+
+    .options-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0;}
+    .btn-option{padding:14px;border-radius:18px;border:3px solid #ffd6e0;background:white;font-size:1.05rem;font-weight:700;color:#6b3050;cursor:pointer;transition:all .2s;}
+    .btn-option:hover{background:#fff0f5;border-color:#ffb3c6;transform:scale(1.04);}
+
+    .wrong-msg{background:#fff0f5;border:2px solid #ffb3c6;border-radius:15px;padding:11px 18px;margin:8px 0;color:#c73060;font-weight:900;display:none;font-size:1.05rem;}
+    .math-input{font-size:1.4rem;padding:12px 20px;border:3px solid #f9a8d4;border-radius:20px;text-align:center;width:220px;font-family:'Nunito',sans-serif;color:#6b3050;outline:none;margin:10px auto;display:block;}
+    .math-input:focus{border-color:#e0456a;box-shadow:0 0 0 4px rgba(224,69,106,.15);}
+    .text-input{font-size:1.2rem;padding:12px 20px;border:3px solid #f9a8d4;border-radius:20px;text-align:center;width:100%;font-family:'Nunito',sans-serif;color:#6b3050;outline:none;margin:10px auto;display:block;}
+    .text-input:focus{border-color:#e0456a;box-shadow:0 0 0 4px rgba(224,69,106,.15);}
+
+    .timer{font-size:3rem;font-weight:900;color:#e0456a;font-family:'Pacifico',cursive;margin:8px 0;}
+    .timer.danger{color:#c73060;animation:pulse .4s infinite;}
+
+    .big-emoji{font-size:4.5rem;margin:10px 0;display:block;animation:bounce 1s infinite alternate;}
+    @keyframes bounce{from{transform:scale(1)}to{transform:scale(1.15)}}
+    .heart-big{font-size:7rem;animation:heartbeat 1.2s infinite;}
+    @keyframes heartbeat{0%,100%{transform:scale(1)}14%{transform:scale(1.3)}28%{transform:scale(1)}42%{transform:scale(1.2)}}
+
+    /* GIF container */
+    .gif-box{width:180px;height:180px;border-radius:22px;margin:12px auto;overflow:hidden;box-shadow:0 8px 25px rgba(255,100,150,.3);border:3px solid #ffb3c6;background:#fff0f5;display:flex;align-items:center;justify-content:center;}
+    .gif-box img{width:100%;height:100%;object-fit:cover;display:block;}
+    .gif-box .fallback{font-size:4rem;display:none;}
+    .gif-box img[data-error="1"]{display:none;}
+    .gif-box img[data-error="1"] ~ .fallback{display:block;}
+
+    .gif-box-sm{width:140px;height:140px;border-radius:18px;margin:10px auto;overflow:hidden;box-shadow:0 6px 20px rgba(255,100,150,.25);border:3px solid #ffb3c6;background:#fff0f5;}
+    .gif-box-sm img{width:100%;height:100%;object-fit:cover;display:block;}
+
+    .tag{display:inline-block;background:#ffe4f0;color:#c73060;border-radius:20px;padding:6px 16px;font-size:.9rem;font-weight:700;margin:4px;}
+    .counter-display{font-size:2.1rem;font-weight:900;color:#e0456a;margin:10px 0;font-family:'Pacifico',cursive;}
+
+    /* Rage emoji anim fallback */
+    #rageEmoji{font-size:5rem;display:block;animation:bigshake .3s infinite;}
+
+    /* ===== MOBIL ===== */
+    @media (max-width: 500px) {
+      .card{padding:24px 18px;border-radius:22px;}
+      h1{font-size:2rem;}
+      h2{font-size:1.55rem;}
+      p{font-size:1rem;}
+      .qtext{font-size:1.1rem;margin-bottom:14px;}
+      .btn{padding:13px 24px;font-size:1rem;margin:6px;}
+      .btn-start{font-size:1.15rem;padding:16px 36px;}
+      .options-grid{gap:9px;}
+      .btn-option{padding:12px 8px;font-size:.95rem;border-radius:14px;}
+      .gif-box{width:140px;height:140px;border-radius:18px;}
+      .timer{font-size:2.4rem;}
+      .counter-display{font-size:1.7rem;}
+      .math-input{width:180px;font-size:1.2rem;}
+      .text-input{font-size:1.05rem;}
+      #rageEmoji{font-size:3.5rem;}
+      .heart-big{font-size:5rem;}
+      .prog-wrap{height:12px;}
+    }
+  </style>
+</head>
+<body>
+<div class="heart-bg" id="heartBg"></div>
+<div class="confetti-wrap" id="confettiWrap"></div>
+
+<!-- INTRO -->
+<div class="screen active" id="s0">
+  <div class="card">
+    <div class="gif-box">
+      <img src="https://media.giphy.com/media/1pAYoOu5772nekbNV3/giphy.gif" alt="love" onerror="this.setAttribute('data-error','1')"/>
+      <span class="fallback">💕</span>
+    </div>
+    <h1>Hej Emilia!!</h1>
+    <p>Kort sagt jag lärde mi ett nytt programerings språk så ville lallla med den lite . Peter här. vi har haft <strong>1 år och ett halvt</strong> ihop och jag ville testa din kärlek lite. ingen press.</p>
+    <p style="font-size:.9rem;color:#b06080;font-weight:700;">⚠️ det finns rätt och fel svar. lycka till 😈</p>
+    <button class="btn btn-start" onclick="goTo('s1')">jaa kör då 🚀</button>
+  </div>
+</div>
+
+<!-- Q1: Älskar du mig? -->
+<div class="screen" id="s1">
+  <div class="card">
+    <div class="prog-label">fråga 1 av... vi får se 😏</div>
+    <div class="prog-wrap"><div class="prog-bar" style="width:5%"></div></div>
+    <div class="gif-box">
+      <img src="https://media.giphy.com/media/kD62fyVdWl4UmtfLiA/giphy.gif" alt="love" onerror="this.setAttribute('data-error','1')"/>
+      <span class="fallback">🥺</span>
+    </div>
+    <p class="qtext">enkel fråga. älskar du mig?</p>
+    <button class="btn btn-yes" onclick="goTo('s1b');resetJaBtn()">ja självklart 💗</button>
+    <button class="btn btn-no" id="noBtn1" onmouseover="flee(this)" ontouchstart="flee(this)" onclick="nageBtnClick('s1')">nej</button>
+  </div>
+</div>
+
+<!-- Q1b: JA 15 ggr -->
+<div class="screen" id="s1b">
+  <div class="card">
+    <div class="prog-wrap"><div class="prog-bar" style="width:5%"></div></div>
+    <div class="gif-box">
+      <img src="https://media.giphy.com/media/cEOG7nGA7448M/giphy.gif" alt="panic" onerror="this.setAttribute('data-error','1')"/>
+      <span class="fallback">😂</span>
+    </div>
+    <p class="qtext">okej men säger du det bara?<br>tryck JA tills du verkligen menar det 👇</p>
+    <button class="btn btn-yes" id="jaBtn" onclick="jaBtnClick()">JA 💗 (tryck tills du menar det)</button>
+    <div class="counter-display" id="jaCounter">15 gånger kvar</div>
+    <div class="wrong-msg" id="w-s1b" style="display:block;background:#ffe4f0;">börja trycka nu! 🥰</div>
+  </div>
+</div>
+
+<!-- Q2: Hur mycket -->
+<div class="screen" id="s2">
+  <div class="card">
+    <div class="prog-wrap"><div class="prog-bar" style="width:12%"></div></div>
+    <div class="gif-box">
+      <img src="https://media.giphy.com/media/xUPJPD8C1X2VDiGoPm/giphy.gif" alt="spongebob" onerror="this.setAttribute('data-error','1')"/>
+      <span class="fallback">😤</span>
+    </div>
+    <p class="qtext">okej bevisa det. hur mycket älskar du mig?</p>
+    <div class="options-grid">
+      <button class="btn-option" onclick="wrong(this,'s2')">ganska mycket 🤷</button>
+      <button class="btn-option" onclick="wrong(this,'s2')">väldigt mycket 😊</button>
+      <button class="btn-option" onclick="wrong(this,'s2')">oändligt 💕</button>
+      <button class="btn-option" onclick="correct('s3')">oändligt + 1 👑</button>
+    </div>
+    <div class="wrong-msg" id="w-s2">❌ lmao nej. det räcker inte. tänk mer.</div>
+  </div>
+</div>
+
+<!-- Q3: Matte -->
+<div class="screen" id="s3">
+  <div class="card">
+    <div class="prog-wrap"><div class="prog-bar" style="width:18%"></div></div>
+    <div class="gif-box">
+      <img src="https://media.giphy.com/media/WRQBXSCnEFJIuxktnw/giphy.gif" alt="math lady" onerror="this.setAttribute('data-error','1')"/>
+      <span class="fallback">🧮</span>
+    </div>
+    <p class="qtext">lite basic matte. det här klarar du.</p>
+    <div style="background:#fff0f5;border-radius:20px;padding:16px;margin:10px 0;font-size:1.6rem;font-weight:900;color:#e0456a;">2 + 2 + 2 + 2 + 2 = ?</div>
+    <div class="options-grid">
+      <button class="btn-option" onclick="wrong(this,'s3')">8</button>
+      <button class="btn-option" onclick="wrong(this,'s3')">12</button>
+      <button class="btn-option" onclick="correct('s4')">10</button>
+      <button class="btn-option" onclick="wrong(this,'s3')">22222</button>
+    </div>
+    <div class="wrong-msg" id="w-s3">❌ ALLVARLIGT. räkna på fingrarna om det hjälper 🤦</div>
+  </div>
+</div>
+
+<!-- Q4: FAKE FINISH #1 -->
+<div class="screen" id="s4">
+  <div class="card">
+    <div class="prog-wrap"><div class="prog-bar" style="width:100%"></div></div>
+    <div class="gif-box">
+      <img src="https://media.giphy.com/media/artj92V8o75VPL7AeQ/giphy.gif" alt="celebrate" onerror="this.setAttribute('data-error','1')"/>
+      <span class="fallback">🎉</span>
+    </div>
+    <h2>GRATTIS DU KLARA—</h2>
+    <p>...nähä. det var ett test. du är inte klar ens lite grann.</p>
+    <p style="font-weight:900;color:#c73060;">vi är typ 20% klara faktiskt lmao 💀</p>
+    <button class="btn btn-yes" onclick="goTo('s5')">...okej 😒</button>
+  </div>
+</div>
+
+<!-- Q5: TIMER -->
+<div class="screen" id="s5">
+  <div class="card">
+    <div class="prog-wrap"><div class="prog-bar" style="width:26%"></div></div>
+    <p style="font-size:.85rem;color:#c73060;font-weight:900;">⏱️ du har 8 sekunder. börja räkna.</p>
+    <div class="timer" id="timer5">8</div>
+    <div class="gif-box">
+      <img src="https://media.giphy.com/media/cEOG7nGA7448M/giphy.gif" alt="panic" onerror="this.setAttribute('data-error','1')"/>
+      <span class="fallback">⏰</span>
+    </div>
+    <p class="qtext">hur länge har vi varit ihop?</p>
+    <div class="options-grid">
+      <button class="btn-option" onclick="clearTimer5();wrong(this,'s5')">6 månader</button>
+      <button class="btn-option" onclick="clearTimer5();correct('s6')">1,5 år 💕</button>
+      <button class="btn-option" onclick="clearTimer5();wrong(this,'s5')">2 år</button>
+      <button class="btn-option" onclick="clearTimer5();wrong(this,'s5')">3 dagar 😭</button>
+    </div>
+    <div class="wrong-msg" id="w-s5">❌ vi har pratat om det här MASSOR av gånger Emilia??</div>
+  </div>
+</div>
+
+<!-- Q6: BYTTA KNAPPAR -->
+<div class="screen" id="s6">
+  <div class="card">
+    <div class="prog-wrap"><div class="prog-bar" style="width:34%"></div></div>
+    <div class="gif-box">
+      <img src="https://media.giphy.com/media/26mE8AgJ6q3wtRTdm/giphy.gif" alt="spongebob" onerror="this.setAttribute('data-error','1')"/>
+      <span class="fallback">😈</span>
+    </div>
+    <p class="qtext">är Peter världens snyggaste kille?</p>
+    <p style="font-size:.82rem;color:#888;margin-bottom:5px;">(läs knapparna NOGA nu 🙂)</p>
+    <div style="margin-top:12px;">
+      <button class="btn" style="background:linear-gradient(135deg,#ff6b9d,#e0456a);color:white;" onclick="wrong(this,'s6')">JA självklart!! 🤩</button>
+      <button class="btn" style="background:linear-gradient(135deg,#aaa,#777);color:white;position:static;" onclick="correct('s7')">nej tyvärr 😒</button>
+    </div>
+    <div class="wrong-msg" id="w-s6">😂 HAHAHA. du tryckte "JA självklart" — men det var en trappfråga. rätt svar var "nej tyvärr". läs om och kör igen.</div>
+  </div>
+</div>
+
+<!-- Q7: Vilket hav -->
+<div class="screen" id="s7">
+  <div class="card">
+    <div class="prog-wrap"><div class="prog-bar" style="width:42%"></div></div>
+    <div class="gif-box">
+      <img src="https://media.giphy.com/media/lHfxDepSGlzom6f65K/giphy.gif" alt="math" onerror="this.setAttribute('data-error','1')"/>
+      <span class="fallback">🌊</span>
+    </div>
+    <p class="qtext">vilket hav är störst i världen?</p>
+    <p style="font-size:.82rem;color:#888;">(nej det är inte atlantiska)</p>
+    <div class="options-grid">
+      <button class="btn-option" onclick="wrong(this,'s7')">Atlantiska 🌊</button>
+      <button class="btn-option" onclick="correct('s8');initHearts()">Stilla havet 🌏</button>
+      <button class="btn-option" onclick="wrong(this,'s7')">Indiska 🐬</button>
+      <button class="btn-option" onclick="wrong(this,'s7')">Arktiska 🧊</button>
+    </div>
+    <div class="wrong-msg" id="w-s7">❌ det är Stilla havet. du borde googla lite mer och TikTok:a lite mindre 🙂</div>
+  </div>
+</div>
+
+<!-- Q8: Räkna hjärtan -->
+<div class="screen" id="s8">
+  <div class="card">
+    <div class="prog-wrap"><div class="prog-bar" style="width:50%"></div></div>
+    <div class="gif-box">
+      <img src="https://media.giphy.com/media/UeT0nnRnkuaUo/giphy.gif" alt="confused" onerror="this.setAttribute('data-error','1')"/>
+      <span class="fallback">💕</span>
+    </div>
+    <p class="qtext">räkna hjärtana. hur många är det?</p>
+    <div id="heartDisplay" style="font-size:1.7rem;letter-spacing:2px;margin:12px 0;line-height:1.9;word-break:break-all;"></div>
+    <input type="number" class="math-input" id="heartCount" placeholder="antal..."/>
+    <div class="wrong-msg" id="w-s8">❌ FEL. räkna om. ta det lugnt.</div>
+    <button class="btn btn-yes" onclick="checkHearts()" style="margin-top:8px;">mitt svar 💪</button>
+  </div>
+</div>
+
+<!-- Q9: Captcha -->
+<div class="screen" id="s9">
+  <div class="card">
+    <div class="prog-wrap"><div class="prog-bar" style="width:56%"></div></div>
+    <div class="gif-box">
+      <img src="https://media.giphy.com/media/G7Y5EbkYe81CuwrJhq/giphy.gif" alt="robot" onerror="this.setAttribute('data-error','1')"/>
+      <span class="fallback">🤖</span>
+    </div>
+    <h2>säkerhetscheck</h2>
+    <p style="font-size:.9rem;color:#888;">klicka alla rutor med en bil. standard procedur.</p>
+    <div id="captchaGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0;"></div>
+    <div class="wrong-msg" id="w-s9">❌ det stod bil. 🚗 = bil. prova igen.</div>
+    <button class="btn btn-yes" onclick="checkCaptcha()" style="margin-top:4px;">jag är inte en robot ✅</button>
+  </div>
+</div>
+
+<!-- Q10: Sekunder på en minut -->
+<div class="screen" id="s10">
+  <div class="card">
+    <div class="prog-wrap"><div class="prog-bar" style="width:63%"></div></div>
+    <div class="gif-box">
+      <img src="https://media.giphy.com/media/xUPJPD8C1X2VDiGoPm/giphy.gif" alt="spongebob" onerror="this.setAttribute('data-error','1')"/>
+      <span class="fallback">🤓</span>
+    </div>
+    <p class="qtext">hur många sekunder är det på en minut?</p>
+    <p style="font-size:.82rem;color:#888;">(tänk ordentligt nu)</p>
+    <div class="options-grid">
+      <button class="btn-option" onclick="wrong(this,'s10')">100</button>
+      <button class="btn-option" onclick="wrong(this,'s10')">30</button>
+      <button class="btn-option" onclick="correct('s11')">60</button>
+      <button class="btn-option" onclick="wrong(this,'s10')">120</button>
+    </div>
+    <div class="wrong-msg" id="w-s10">❌ du vet väl vad en minut är?? 60 sekunder. EN MINUT. alltså.</div>
+  </div>
+</div>
+
+<!-- Q11: Skriv mitt namn -->
+<div class="screen" id="s11">
+  <div class="card">
+    <div class="prog-wrap"><div class="prog-bar" style="width:70%"></div></div>
+    <div class="gif-box">
+      <img src="https://media.giphy.com/media/LmBsnpDCuturMhtLfw/giphy.gif" alt="kermit typing" onerror="this.setAttribute('data-error','1')"/>
+      <span class="fallback">✏️</span>
+    </div>
+    <h2>stavningstest</h2>
+    <p class="qtext">skriv min pojkväns namn korrekt. stor bokstav och allt.</p>
+    <input type="text" class="text-input" id="nameInput" placeholder="skriv namnet..."/>
+    <div class="wrong-msg" id="w-s11" style="display:none;"></div>
+    <button class="btn btn-yes" onclick="checkName()" style="margin-top:8px;">skicka 📤</button>
+  </div>
+</div>
+
+<!-- Q12: Avancerad matte — TIMER 6 sek -->
+<div class="screen" id="s12">
+  <div class="card">
+    <div class="prog-wrap"><div class="prog-bar" style="width:78%"></div></div>
+    <p style="font-size:.82rem;color:#c73060;font-weight:900;">⏱️ 6 sekunder. go.</p>
+    <div class="timer" id="timer12">6</div>
+    <div class="gif-box">
+      <img src="https://media.giphy.com/media/WRQBXSCnEFJIuxktnw/giphy.gif" alt="math lady" onerror="this.setAttribute('data-error','1')"/>
+      <span class="fallback">😵</span>
+    </div>
+    <p class="qtext">lös ekvationen.</p>
+    <div style="background:#fff0f5;border-radius:20px;padding:16px;margin:10px 0;font-size:1.5rem;font-weight:900;color:#e0456a;">
+      x² − 5x + 6 = 0<br>
+      <span style="font-size:.75rem;color:#aaa;">(minsta x-värdet)</span>
+    </div>
+    <input type="number" class="math-input" id="mathBig" placeholder="x = ?"/>
+    <div class="wrong-msg" id="w-s12"></div>
+    <button class="btn btn-yes" onclick="checkBigMath()" style="margin-top:6px;">skicka 🧠</button>
+  </div>
+</div>
+
+<!-- Q13: FAKE FINISH #2 -->
+<div class="screen" id="s13">
+  <div class="card">
+    <div class="prog-wrap"><div class="prog-bar" style="width:100%"></div></div>
+    <div class="gif-box">
+      <img src="https://media.giphy.com/media/VyB31XTqZNJhFRZNyl/giphy.gif" alt="celebrate" onerror="this.setAttribute('data-error','1')"/>
+      <span class="fallback">🏆</span>
+    </div>
+    <h2>du är klar!! grattis!!</h2>
+    <p>wow du klarade alla frågorna! det var allt! nu kan du—</p>
+    <button class="btn btn-fake" onclick="fakeFinish2()">visa min belöning 🎁</button>
+  </div>
+</div>
+
+<!-- Q14: SISTA — Peter-knappen rör sig 20 ggr -->
+<div class="screen" id="s14">
+  <div class="card">
+    <div class="prog-wrap"><div class="prog-bar" style="width:92%"></div></div>
+    <p style="font-size:.82rem;color:#c73060;font-weight:900;">😈 LOL nä. EN FRÅGA TILL.</p>
+    <div class="gif-box">
+      <img src="https://media.giphy.com/media/26mE8AgJ6q3wtRTdm/giphy.gif" alt="spongebob" onerror="this.setAttribute('data-error','1')"/>
+      <span class="fallback">😂</span>
+    </div>
+    <p class="qtext">vad heter världens bästa kille?</p>
+    <div class="options-grid" style="position:relative;min-height:120px;" id="peterGrid">
+      <button class="btn-option" onclick="wrong(this,'s14')">Sven 🤷</button>
+      <button class="btn-option" id="peterBtn" onclick="peterBtnClick()">PETER 👑</button>
+      <button class="btn-option" onclick="wrong(this,'s14')">Brad Pitt 😒</button>
+      <button class="btn-option" onclick="wrong(this,'s14')">ingen 💀</button>
+    </div>
+    <div class="counter-display" id="peterCounter" style="display:none;"></div>
+    <div class="wrong-msg" id="w-s14">❌ allvarligt?? det är ju PETER??</div>
+  </div>
+</div>
+
+<!-- RAGE SCREEN -->
+<div class="screen" id="srage">
+  <div class="card">
+    <div class="gif-box">
+      <img src="https://media.giphy.com/media/vHcCevWbWkzwk/giphy.gif" alt="rage" onerror="this.setAttribute('data-error','1')"/>
+      <span class="fallback" id="rageEmojifall">😡</span>
+    </div>
+    <span id="rageEmoji" style="font-size:3.5rem;display:block;margin:5px 0;">😡</span>
+    <h2 id="rageTitle">EXCUSE ME!?</h2>
+    <p id="rageMsg" style="font-weight:900;color:#c73060;font-size:1.15rem;"></p>
+    <p id="rageSub" style="font-size:.95rem;color:#888;margin-top:5px;"></p>
+    <button class="btn btn-yes" onclick="backFromRage()">okej förlåt jag tryckte fel!! 😭</button>
+  </div>
+</div>
+
+<!-- TIMER DEAD -->
+<div class="screen" id="stimerdead">
+  <div class="card">
+    <div class="gif-box">
+      <img src="https://media.giphy.com/media/3ohs81rDuEz9ioJzAA/giphy.gif" alt="office rage" onerror="this.setAttribute('data-error','1')"/>
+      <span class="fallback">⏰</span>
+    </div>
+    <h2>DU VAR FÖR LÅNGSAM</h2>
+    <p id="timerDeadMsg" style="font-weight:900;color:#c73060;">EMILIA!! hur lång tid behöver du?? vi kör om.</p>
+    <button class="btn btn-yes" id="timerRetryBtn">okej kör igen!! 😤</button>
+  </div>
+</div>
+
+<!-- FINAL -->
+<div class="screen" id="sfinal">
+  <div class="card">
+    <div class="gif-box">
+      <img src="https://media.giphy.com/media/hBj6PBM315zd3CkAxK/giphy.gif" alt="celebrate" onerror="this.setAttribute('data-error','1')"/>
+      <span class="fallback">🥳</span>
+    </div>
+    <div style="font-size:6rem;animation:heartbeat 1.2s infinite;margin:5px 0;">💖</div>
+    <h1>ÄNTLIGEN!! 🎉</h1>
+    <p style="font-size:1.2rem;color:#c73060;font-weight:900;">du klarade hela grejen. jag är chockad ngl 😂</p>
+    <div style="background:linear-gradient(135deg,#fff0f5,#ffe4f0);border-radius:20px;padding:22px;margin:15px 0;border:2px solid #ffb3c6;text-align:left;">
+      <p style="font-size:1.05rem;color:#6b3050;line-height:1.95;margin:0;">
+        okej skämt åsido nu.<br><br>
+        emilia, jag älskar dig faktiskt mer än den här quizzen kan visa 🥺 du är den bästa grej som hänt mig och jag är glad varje dag att du är min.<br><br>
+        <strong>1 år och ett halvt</strong> — och det har vart de bästa halvtannat åren av mitt liv.<br><br>
+        tack för att du är du 💕<br><br>
+        <em style="color:#c73060;">— Peter (ja han som du just bevisade att du älskar 20 gånger)</em>
+      </p>
+    </div>
+    <div>
+      <span class="tag">1,5 år 💕</span>
+      <span class="tag">emilia + peter 🌸</span>
+      <span class="tag">aldrig mer en quiz 💀</span>
+    </div>
+    <button class="btn btn-alt" onclick="restart()" style="margin-top:18px;">kör om (om du vill lida igen) 🔄</button>
+  </div>
+</div>
+
+<script>
+// Floating hearts
+const heartBg=document.getElementById('heartBg');
+['💕','❤️','🌸','✨','💖','🌷','💗','⭐'].forEach(e=>{
+  for(let i=0;i<2;i++){
+    const s=document.createElement('span');
+    s.textContent=e;s.style.left=Math.random()*100+'%';
+    s.style.fontSize=(1+Math.random()*1.4)+'rem';
+    s.style.animationDuration=(7+Math.random()*10)+'s';
+    s.style.animationDelay=(Math.random()*12)+'s';
+    heartBg.appendChild(s);
+  }
+});
+
+let rageReturn=null,noClickCount=0,timer5Int=null,timer12Int=null,jaClickCount=0,peterClickCount=0;
+
+function goTo(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+function correct(next){
+  confetti();goTo(next);
+  if(next==='s5') startTimer5();
+  if(next==='s12') startTimer12();
+}
+function wrong(btn,sid){
+  btn.closest('.card').classList.add('bigshake');
+  setTimeout(()=>btn.closest('.card').classList.remove('bigshake'),700);
+  const el=document.getElementById('w-'+sid);
+  if(el){el.style.display='block';setTimeout(()=>el.style.display='none',3200);}
+}
+function flee(btn){
+  const margin=80;
+  btn.style.left=Math.floor(margin+Math.random()*(window.innerWidth-margin*2))+'px';
+  btn.style.top=Math.floor(margin+Math.random()*(window.innerHeight-margin*2))+'px';
+}
+function nageBtnClick(ret){
+  noClickCount++;
+  document.querySelectorAll('.btn-no').forEach(b=>{b.style.left='';b.style.top='';});
+  rageReturn=ret;
+  const t=['EXCUSE ME!?','HAHAHA NEJ.','ÄR DU SERIÖS??','EMILIA SLUTA DA!!','JAG ÄR TRÖTT 💀'];
+  const m=['vad fan håller du på med?? tryck JA. det är RÄTT SVAR.','hörde du mig?? JA. J-A. det är svaret. gör om.','det finns EN rätt knapp här okej? det är JA. kör om.','jag kan hålla på hur länge som helst. du kan inte. tryck JA.','okej du FÅR inte trycka NEJ. det är inte ett val. om.'];
+  const sub=['(tips: tryck JA)','(JA = rätt. NEJ = fel.)','(bah)','(nej är fortfarande fel)','(ja är fortfarande rätt)'];
+  const em=['😡','🤬','💀','🔥','🤯'];
+  const i=Math.min(noClickCount-1,4);
+  document.getElementById('rageTitle').textContent=t[i];
+  document.getElementById('rageMsg').textContent=m[i];
+  document.getElementById('rageSub').textContent=sub[i];
+  document.getElementById('rageEmoji').textContent=em[i];
+  goTo('srage');
+}
+function backFromRage(){
+  document.querySelectorAll('.btn-no').forEach(b=>{b.style.left='';b.style.top='';});
+  goTo(rageReturn||'s1');
+}
+
+// JA 15 ggr
+function resetJaBtn(){
+  jaClickCount=0;
+  const btn=document.getElementById('jaBtn');
+  if(btn){btn.textContent='JA 💗 (tryck tills du menar det)';btn.style.transform='';}
+  const c=document.getElementById('jaCounter');if(c)c.textContent='15 gånger kvar';
+  const w=document.getElementById('w-s1b');if(w){w.textContent='börja trycka nu! 🥰';w.style.display='block';}
+}
+function jaBtnClick(){
+  jaClickCount++;const left=15-jaClickCount;
+  const btn=document.getElementById('jaBtn'),c=document.getElementById('jaCounter'),w=document.getElementById('w-s1b');
+  if(jaClickCount>=15){w.textContent='💖 OKEJ JAG TROR DIG!! fortsätter...';w.style.display='block';confetti();setTimeout(()=>goTo('s2'),1100);return;}
+  c.textContent=left+' gånger kvar';btn.textContent='JA 💗 ('+left+' kvar)';
+  const msgs=['😂 fortsätt!','🤏 menar du det? '+left+' kvar.','🥺 skönt att höra. '+left+' till.','😤 bara '+left+' till!','💕 nästan!! '+left+' kvar!','😈 '+left+' till bara!','🎉 halvvägs!! '+left+' kvar!'];
+  w.textContent=msgs[Math.floor(Math.random()*msgs.length)];w.style.display='block';
+  btn.style.transition='transform .1s';
+  btn.style.transform='rotate('+(Math.random()*8-4)+'deg) scale('+Math.min(1.25,1+jaClickCount*.015)+')';
+}
+
+// Hearts
+let correctHeartCount=0;
+function initHearts(){
+  correctHeartCount=Math.floor(Math.random()*9)+11;
+  document.getElementById('heartDisplay').textContent='💕 '.repeat(correctHeartCount);
+}
+function checkHearts(){
+  const v=parseInt(document.getElementById('heartCount').value);
+  if(v===correctHeartCount){correct('s9');initCaptcha();}
+  else{
+    const el=document.getElementById('w-s8');
+    el.textContent='❌ '+v+'?? det är '+(v>correctHeartCount?'för många':'för få')+'. räkna om.';
+    el.style.display='block';setTimeout(()=>el.style.display='none',3000);
+    document.getElementById('s8').querySelector('.card').classList.add('shake');
+    setTimeout(()=>document.getElementById('s8').querySelector('.card').classList.remove('shake'),500);
+  }
+}
+
+// Captcha
+const captchaEm=['🚗','🍕','🐱','🌸','🚗','🎀','🚗','🍦','🌈'];
+let selCells=new Set(),corrCells=new Set();
+function initCaptcha(){
+  selCells=new Set();corrCells=new Set();
+  const g=document.getElementById('captchaGrid');g.innerHTML='';
+  captchaEm.forEach((em,i)=>{
+    if(em==='🚗') corrCells.add(i);
+    const d=document.createElement('div');
+    d.style.cssText='background:white;border:3px solid #ffd6e0;border-radius:15px;padding:18px;font-size:2rem;cursor:pointer;user-select:none;transition:all .15s;';
+    d.textContent=em;
+    d.onclick=()=>{
+      if(selCells.has(i)){selCells.delete(i);d.style.background='white';d.style.borderColor='#ffd6e0';}
+      else{selCells.add(i);d.style.background='#fff0f5';d.style.borderColor='#ff6b9d';}
+    };
+    g.appendChild(d);
+  });
+}
+function checkCaptcha(){
+  if(corrCells.size===selCells.size&&[...corrCells].every(c=>selCells.has(c))){correct('s10');}
+  else{
+    const el=document.getElementById('w-s9');
+    el.textContent='❌ nej. bilar = 🚗. de är tre stycken. prova igen.';
+    el.style.display='block';setTimeout(()=>el.style.display='none',3000);
+    document.getElementById('s9').querySelector('.card').classList.add('bigshake');
+    setTimeout(()=>document.getElementById('s9').querySelector('.card').classList.remove('bigshake'),700);
+    selCells=new Set();initCaptcha();
+  }
+}
+
+// Name
+function checkName(){
+  const v=document.getElementById('nameInput').value.trim();
+  const el=document.getElementById('w-s11');
+  if(v==='Peter'){correct('s12');}
+  else if(v.toLowerCase()==='peter'){el.textContent='❌ nästan!! stor bokstav. P-e-t-e-r.';el.style.display='block';setTimeout(()=>el.style.display='none',3000);}
+  else if(v===''){el.textContent='✍️ du måste skriva något...';el.style.display='block';setTimeout(()=>el.style.display='none',2000);}
+  else{
+    el.textContent='❌ "'+v+'" heter han INTE. börjar på P. tre bokstäver: P-e-t.';
+    el.style.display='block';setTimeout(()=>el.style.display='none',3500);
+    document.getElementById('s11').querySelector('.card').classList.add('bigshake');
+    setTimeout(()=>document.getElementById('s11').querySelector('.card').classList.remove('bigshake'),700);
+  }
+}
+
+// Big math x²-5x+6=0 => x=2
+function checkBigMath(){
+  clearTimer12();
+  const v=parseInt(document.getElementById('mathBig').value);
+  const el=document.getElementById('w-s12');
+  if(v===2){correct('s13');}
+  else if(v===3){el.textContent='❌ nära!! men det stod MINSTA värdet. det finns två svar.';el.style.display='block';setTimeout(()=>el.style.display='none',3000);}
+  else{el.textContent='❌ fel. stoppa in '+v+' i ekvationen. du får inte noll. tips: faktorisera.';el.style.display='block';setTimeout(()=>el.style.display='none',3500);}
+  document.getElementById('s12').querySelector('.card').classList.add('shake');
+  setTimeout(()=>document.getElementById('s12').querySelector('.card').classList.remove('shake'),500);
+}
+
+// Timer 5
+function startTimer5(){
+  let t=8;const el=document.getElementById('timer5');if(el)el.textContent=t;
+  timer5Int=setInterval(()=>{
+    t--;if(el)el.textContent=t;
+    if(t<=3&&el)el.classList.add('danger');
+    if(t<=0){clearInterval(timer5Int);
+      document.getElementById('timerDeadMsg').textContent='EMILIA!! 8 sekunder?? hur lång tid behöver du?? vi kör om.';
+      document.getElementById('timerRetryBtn').onclick=()=>{goTo('s5');startTimer5();};
+      goTo('stimerdead');}
+  },1000);
+}
+function clearTimer5(){clearInterval(timer5Int);const el=document.getElementById('timer5');if(el){el.textContent='8';el.classList.remove('danger');}}
+
+// Timer 12
+function startTimer12(){
+  let t=6;const el=document.getElementById('timer12');if(el)el.textContent=t;
+  timer12Int=setInterval(()=>{
+    t--;if(el)el.textContent=t;
+    if(t<=2&&el)el.classList.add('danger');
+    if(t<=0){clearInterval(timer12Int);
+      document.getElementById('timerDeadMsg').textContent='6 sekunder?? för lite?? det är ENKEL matte!! om.';
+      document.getElementById('timerRetryBtn').onclick=()=>{document.getElementById('mathBig').value='';goTo('s12');startTimer12();};
+      goTo('stimerdead');}
+  },1000);
+}
+function clearTimer12(){clearInterval(timer12Int);const el=document.getElementById('timer12');if(el){el.textContent='6';el.classList.remove('danger');}}
+
+// Fake finish 2
+function fakeFinish2(){confetti();setTimeout(()=>goTo('s14'),800);}
+
+// Peter button moves
+function peterBtnClick(){
+  peterClickCount++;
+  const btn=document.getElementById('peterBtn'),c=document.getElementById('peterCounter'),left=20-peterClickCount;
+  if(peterClickCount>=20){correct('sfinal');return;}
+  c.style.display='block';c.textContent=left+' gånger kvar 😤';
+  const isMobile=window.innerWidth<=500;
+  const rangeX=isMobile?60:120, rangeY=isMobile?20:40;
+  btn.style.position='relative';btn.style.transition='transform .12s';
+  btn.style.transform='translate('+(Math.random()-.5)*rangeX*2+'px,'+(Math.random()-.5)*rangeY*2+'px) scale('+Math.max(0.5,1-peterClickCount*.025)+')';
+  const msgs=['😂 inte riktigt...','🤣 tryck mer!!','😤 '+left+' till. ORKA.','💀 halvvägs!! '+left+' kvar!','🔥 '+left+' gånger till!','😈 nästan... eller nä. '+left+' till.','🥲 peter ser på. '+left+' kvar.'];
+  const w=document.getElementById('w-s14');
+  w.textContent=msgs[Math.floor(Math.random()*msgs.length)];w.style.display='block';setTimeout(()=>w.style.display='none',1600);
+}
+
+// Confetti
+function confetti(){
+  const wrap=document.getElementById('confettiWrap');
+  ['🎉','⭐','💕','🌸','✨','🎊','💖','🌟','🎀'].forEach(e=>{
+    for(let i=0;i<3;i++){
+      const el=document.createElement('div');el.className='confetti-piece';el.textContent=e;
+      el.style.left=Math.random()*100+'%';el.style.fontSize=(1.2+Math.random()*1.5)+'rem';
+      el.style.animationDuration=(1.5+Math.random()*2)+'s';el.style.animationDelay=(Math.random()*.5)+'s';
+      wrap.appendChild(el);setTimeout(()=>el.remove(),4000);
+    }
+  });
+}
+
+// Restart
+function restart(){
+  noClickCount=0;rageReturn=null;jaClickCount=0;peterClickCount=0;
+  clearTimer5();clearTimer12();
+  ['nameInput','heartCount','mathBig'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.querySelectorAll('.btn-no').forEach(b=>{b.style.left='';b.style.top='';});
+  const pb=document.getElementById('peterBtn');
+  if(pb){pb.textContent='PETER 👑';pb.style.transform='';pb.style.position='';}
+  const pc=document.getElementById('peterCounter');if(pc)pc.style.display='none';
+  resetJaBtn();goTo('s0');
+}
+</script>
+</body>
+</html>
